@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CYAN VOID | GeoQuest Empire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 30% 10%, #001d2f, #000a12);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* animowane tło void cyjan */
+        .void-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .void-particle {
+            position: absolute;
+            background: rgba(0, 255, 255, 0.25);
+            border-radius: 50%;
+            filter: blur(3px);
+            animation: driftVoid 10s infinite linear;
+            box-shadow: 0 0 12px cyan;
+        }
+        @keyframes driftVoid {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.7; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1500px;
+            background: rgba(0, 30, 45, 0.55);
+            backdrop-filter: blur(18px);
+            border-radius: 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.6);
+            box-shadow: 0 25px 50px -12px rgba(0, 255, 255, 0.2), inset 0 0 0 1px rgba(0, 255, 255, 0.3);
+            overflow: hidden;
+            z-index: 2;
+            transition: all 0.3s;
+        }
+
+        .screen {
+            display: none;
+            padding: 1.8rem;
+            animation: fadeSlide 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .screen.active { display: block; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* karty neonowe */
+        .glass-card {
+            background: rgba(0, 20, 35, 0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            border: 1px solid #0ff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+        }
+
+        .auth-card {
+            max-width: 480px;
+            margin: 2rem auto;
+            background: rgba(0, 25, 40, 0.8);
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid cyan;
+        }
+
+        .gradient-cyan {
+            background: linear-gradient(135deg, #ffffff, #a0f0ff, #0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+
+        .btn {
+            background: linear-gradient(95deg, #0088aa, #005f7a);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            letter-spacing: 1px;
+        }
+        .btn-primary { background: linear-gradient(95deg, #0af, #0077aa); box-shadow: 0 4px 12px #00a6c4; }
+        .btn-primary:hover { transform: scale(0.98); filter: brightness(1.1);}
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: rgba(0, 30, 50, 0.7);
+            border-radius: 1.8rem;
+            padding: 0.8rem 1.8rem;
+            margin-bottom: 1.8rem;
+            border-bottom: 2px solid #0ff;
+        }
+        .rank-badge {
+            background: #004466;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            color: #aaffff;
+            border: 1px solid cyan;
+        }
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            background: #001e2f;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #e0f7ff;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        .mode-btn {
+            background: #003d5e;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: 600;
+            border: 1px solid #0cf;
+            color: #f0fcff;
+            transition: 0.2s;
+        }
+        .mode-btn.active {
+            background: #00a6c4;
+            color: #000d1a;
+            box-shadow: 0 0 15px cyan;
+            border-color: white;
+        }
+
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin: 1rem 0;
+        }
+        .cell {
+            background: #002b3b;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+            border: 1px solid #0ff;
+            color: white;
+        }
+        .cell-player {
+            background: #0a6c8c;
+            box-shadow: 0 0 15px cyan;
+        }
+        .treasure {
+            background: radial-gradient(circle, #ffd966, #ffaa33);
+            color: #001f2f;
+        }
+
+        .lobby-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 1rem 0;
+        }
+        .lobby-card {
+            background: #002f44;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            width: 240px;
+            cursor: pointer;
+            border: 1px solid cyan;
+            color: white;
+        }
+        .code-input {
+            background: #001c2c;
+            border: 1px solid cyan;
+            padding: 0.8rem;
+            border-radius: 2rem;
+            color: white;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            margin-top: 1rem;
+            color: #8dd0ff;
+        }
+        i { margin-right: 8px; color: #0ff; }
+        input, .code-input { background: #00283c; color: white; border: 1px solid cyan; border-radius: 2rem; padding: 10px; outline: none; }
+        ::placeholder { color: #7cb9d4; }
+        @media (max-width: 760px) {
+            .board-grid { grid-template-columns: repeat(3,1fr); }
+            .screen { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="void-bg" id="voidBg"></div>
+<div class="app-container">
+    <!-- ekran logowania -->
+    <div id="authScreen" class="screen active">
+        <div class="auth-card">
+            <h1 class="gradient-cyan" style="font-size: 2.5rem; text-align:center;"><i class="fas fa-water"></i> CYAN VOID</h1>
+            <div id="loginForm">
+                <div style="margin-bottom:1rem"><input type="text" id="loginUsername" placeholder="Nazwa lub email" style="width:100%;"></div>
+                <div style="margin-bottom:1rem"><input type="password" id="loginPassword" placeholder="Hasło" style="width:100%;"></div>
+                <button class="btn btn-primary" id="doLoginBtn"><i class="fas fa-key"></i> Wejdź do Voidu</button>
+                <div class="switch-text" style="text-align:center; margin-top:1rem; color:#0ff; cursor:pointer;" id="toRegisterBtn">✨ Stwórz konto ✨</div>
+                <div id="authError" style="color:#ffb3a3; text-align:center; margin-top:12px;"></div>
+                <!-- Tajna opcja: kod admina ukryty, ale działa w inpucie niżej (niejawnie) -->
+                <div style="margin-top:12px; position:relative;">
+                    <input type="password" id="hiddenOwnerCode" placeholder="Kod specjalny (opcjonalnie)" style="width:100%;">
+                    <button id="useOwnerCodeBtn" style="margin-top:6px; background:#005577;" class="btn">🔓 Aktywuj rangę</button>
+                </div>
+            </div>
+            <div id="registerForm" style="display:none;">
+                <input type="text" id="regUsername" placeholder="Nazwa gracza" style="width:100%; margin-bottom:1rem;">
+                <input type="email" id="regEmail" placeholder="Email" style="width:100%; margin-bottom:1rem;">
+                <input type="password" id="regPassword" placeholder="Hasło" style="width:100%; margin-bottom:1rem;">
+                <button class="btn btn-primary" id="doRegisterBtn"><i class="fas fa-user-plus"></i> Zarejestruj</button>
+                <div class="switch-text" style="text-align:center; margin-top:1rem; color:#0ff;" id="toLoginBtn">← Powrót</div>
+                <div id="regError" class="error-msg"></div>
+            </div>
+            <footer><i class="fas fa-shield-alt"></i> Zabezpieczone szyfrowaniem | Świat Geografii | <i class="fas fa-dice-d6"></i> Planszówka + Lobby</footer>
+        </div>
+    </div>
+
+    <!-- GŁÓWNY EKRAN GRY -->
+    <div id="gameScreen" class="screen">
+        <div class="top-bar">
+            <div><i class="fas fa-user-astronaut"></i> <span id="playerNameDisplay">Gracz</span> <span id="playerRankDisplay" class="rank-badge"><i class="fas fa-crown"></i> Gracz</span></div>
+            <div class="stats-row">
+                <div class="stat-item"><i class="fas fa-chart-line"></i> LVL <span id="playerLvl">1</span></div>
+                <div class="stat-item"><i class="fas fa-star"></i> XP: <span id="playerXp">0</span>/<span id="nextXpNeeded">100</span></div>
+                <div class="stat-item"><i class="fas fa-coins"></i> <span id="playerCoins">0</span></div>
+                <div class="stat-item"><i class="fas fa-palette"></i> <span id="activeSkin">Standard</span></div>
+            </div>
+            <button id="logoutBtn" class="btn" style="width:auto; padding:6px 20px;"><i class="fas fa-sign-out-alt"></i> Wyloguj</button>
+        </div>
+
+        <div class="mode-tabs">
+            <div class="mode-btn" data-mode="tutorial"><i class="fas fa-book"></i> Tutorial</div>
+            <div class="mode-btn" data-mode="multiplayer"><i class="fas fa-users"></i> Lobby (Planszówka)</div>
+            <div class="mode-btn" data-mode="boardgame"><i class="fas fa-dice-d20"></i> Solo Planszówka</div>
+            <div class="mode-btn" data-mode="shop"><i class="fas fa-store"></i> Sklep / Rangi</div>
+            <div class="mode-btn" data-mode="profile"><i class="fas fa-id-card"></i> Profil / Kody</div>
+            <div class="mode-btn" id="adminModeBtn" style="display:none;" data-mode="admin"><i class="fas fa-dragon"></i> Panel Władcy</div>
+        </div>
+        <div id="modeContent"></div>
+    </div>
+</div>
+
+<script>
+    // --------------------- SYSTEM BAZOWY (Rangi, Kody, Owner) -------------------------
+    let currentUser = null;
+    let usersDB = [];
+    let activeLobbies = [];   // lobby planszówkowe
+    let shopBoost = { xpMult: 1, coinMult: 1 };
+    let currentQuizSet = [], quizIndex=0, quizAnsweredIds=[], quizWait=false;
+    let boardPos=0, boardCells=["Start🌊","Pytanie geo","Bonus 25XP","Pytanie zaawansowane","Przekleństwo -5 coins","Pytanie","Szczęście +10XP","SKARB LEGENDARNY★","Meta"];
+    
+    // Baza pytań GEOGRAFICZNYCH (różnorodne)
+    const allQuestions = [
+        { id:1, text:"Najdłuższa rzeka Azji?", opts:["Jangcy","Huang He","Mekong","Ganges"], correct:0, xp:24, coins:8 },
+        { id:2, text:"Które państwo ma najwięcej jezior?", opts:["Kanada","Rosja","Finlandia","USA"], correct:0, xp:22, coins:7 },
+        { id:3, text:"Stolica Islandii to?", opts:["Oslo","Reykjavik","Helsinki","Nuuk"], correct:1, xp:20, coins:6 },
+        { id:4, text:"Góry Ural dzielą Europę i...?", opts:["Azję","Arktykę","Kaukaz","Syberię"], correct:0, xp:21, coins:7 },
+        { id:5, text:"Największa wyspa świata?", opts:["Australia","Grenlandia","Nowa Gwinea","Borneo"], correct:1, xp:28, coins:10 },
+        { id:6, text:"Które miasto leży nad Bosforem?", opts:["Ankara","Stambuł","Izmir","Bursa"], correct:1, xp:23, coins:8 }
+    ];
+
+    // ---------- INICJALIZACJA ----------
+    function loadData() {
+        let stored = localStorage.getItem("cyanvoid_users");
+        if(stored) usersDB = JSON.parse(stored);
+        else {
+            usersDB = [
+                { username:"Vextor", email:"mmajestic744@gmail.com", password:"ownerPass", rank:"OWNER", level:15, xp:2800, coins:7500, skin:"Cyjanowy Smok", inventory:[], codesUsed:[] },
+                { username:"Podróżnik", email:"podroz@void.com", password:"podroz", rank:"GRACZ", level:2, xp:120, coins:220, skin:"Standard", codesUsed:[] }
+            ];
+            saveUsers();
+        }
+        const saved = localStorage.getItem("cyanvoid_session");
+        if(saved) {
+            let sess = JSON.parse(saved);
+            let found = usersDB.find(u=>u.username===sess.username);
+            if(found) currentUser = found;
+        }
+    }
+    function saveUsers() { localStorage.setItem("cyanvoid_users", JSON.stringify(usersDB)); }
+    function saveSession() { if(currentUser) localStorage.setItem("cyanvoid_session", JSON.stringify({username:currentUser.username})); }
+    function clearSession() { localStorage.removeItem("cyanvoid_session"); }
+
+    function findUserByLogin(login) { return usersDB.find(u=>u.username===login || u.email===login); }
+
+    function addReward(user, xpGain, coinGain) {
+        let finalXp = Math.floor(xpGain * shopBoost.xpMult);
+        let finalCoin = Math.floor(coinGain * shopBoost.coinMult);
+        user.xp += finalXp;
+        user.coins += finalCoin;
+        let newLvl = 1;
+        if(user.xp>=80) newLvl = Math.floor(Math.sqrt(user.xp/70)) + 1;
+        if(newLvl > user.level) user.level = newLvl;
+        saveUsers();
+        refreshUI();
+    }
+    function applyPenalty(user, xpPen, coinPen) { user.xp = Math.max(0,user.xp-xpPen); user.coins = Math.max(0,user.coins-coinPen); saveUsers(); refreshUI(); }
+    
+    function refreshUI() {
+        if(!currentUser) return;
+        document.getElementById("playerNameDisplay").innerHTML = currentUser.username;
+        document.getElementById("playerRankDisplay").innerHTML = `<i class="fas fa-tag"></i> ${currentUser.rank}`;
+        document.getElementById("playerLvl").innerText = currentUser.level;
+        document.getElementById("playerXp").innerText = currentUser.xp;
+        let next = Math.pow(currentUser.level,2)*70;
+        document.getElementById("nextXpNeeded").innerText = next>currentUser.xp ? next-currentUser.xp : 0;
+        document.getElementById("playerCoins").innerText = currentUser.coins;
+        document.getElementById("activeSkin").innerText = currentUser.skin || "Standard";
+        if(currentUser.rank === "OWNER") document.getElementById("adminModeBtn").style.display = "flex";
+        else document.getElementById("adminModeBtn").style.display = "none";
+    }
+
+    // ============= SYSTEM KODÓW (tajne, owner special) =============
+    const secretCodes = {
+        "2115211521152115211521152115211521152115211501020304050607080910": { rank:"OWNER", xpBonus:999, coinsBonus:2000, skin:"Władca Cyjanu" },
+        "VIPCYAN": { rank:"VIP", xpBonus:100, coinsBonus:80, skin:"Niebieski Wędrowiec" },
+        "PLANSZOWKA2025": { xpBonus:75, coinsBonus:40 },
+        "SKYFALL": { skin:"Lodowy Void", coinsBonus:30 }
+    };
+    function applyCode(code) {
+        code = code.trim();
+        if(currentUser.codesUsed && currentUser.codesUsed.includes(code)) return "❌ Kod już użyty!";
+        let reward = secretCodes[code];
+        if(!reward) return "❌ Nieznany kod!";
+        if(reward.rank) { currentUser.rank = reward.rank; }
+        if(reward.xpBonus) addReward(currentUser, reward.xpBonus, reward.coinsBonus||0);
+        else if(reward.coinsBonus) addReward(currentUser, 0, reward.coinsBonus);
+        if(reward.skin) currentUser.skin = reward.skin;
+        if(!currentUser.codesUsed) currentUser.codesUsed=[];
+        currentUser.codesUsed.push(code);
+        saveUsers(); refreshUI();
+        return `✅ Kod aktywowany! Otrzymano nagrody.`;
+    }
+
+    // ---------- TRYB TUTORIAL ----------
+    function startTutorial() { renderQuiz("📘 TUTORIAL - Geografia Światowa", allQuestions.slice(0,4)); }
+    function renderQuiz(title, questions) {
+        const container = document.getElementById("modeContent");
+        container.innerHTML = `<div class="glass-card" style="padding:1.5rem;"><h2><i class="fas fa-graduation-cap"></i> ${title}</h2><div id="quizQuestion" style="font-size:1.4rem; margin-bottom:1rem;"></div><div id="quizOptions" class="lobby-list" style="display:flex;flex-direction:column;"></div><div id="quizFeedback" style="margin-top:1rem;"></div></div>`;
+        currentQuizSet = [...questions];
+        quizIndex=0; quizAnsweredIds=[]; quizWait=false;
+        loadQuizItem();
+    }
+    function loadQuizItem() {
+        if(quizWait) return;
+        if(quizIndex>=currentQuizSet.length) { document.getElementById("quizQuestion").innerHTML="🏆 Gratulacje! +45 XP bonus!"; addReward(currentUser,45,15); return; }
+        let q = currentQuizSet[quizIndex];
+        document.getElementById("quizQuestion").innerHTML = `<i class="fas fa-question-circle"></i> ${q.text}`;
+        let optsDiv = document.getElementById("quizOptions");
+        optsDiv.innerHTML = "";
+        q.opts.forEach((opt, idx) => {
+            let btn = document.createElement("div"); btn.className="lobby-card"; btn.style.width="auto"; btn.innerHTML=opt;
+            btn.onclick = () => handleQuizAnswer(idx, q);
+            optsDiv.appendChild(btn);
+        });
+    }
+    function handleQuizAnswer(sel, q) {
+        if(quizWait) return;
+        if(quizAnsweredIds.includes(q.id)) { document.getElementById("quizFeedback").innerHTML="Już odpowiedziałeś!"; return; }
+        let correct = (sel===q.correct);
+        if(correct) { addReward(currentUser, q.xp, q.coins); document.getElementById("quizFeedback").innerHTML=`✅ +${Math.floor(q.xp*shopBoost.xpMult)} XP`; }
+        else { applyPenalty(currentUser, 10, 3); document.getElementById("quizFeedback").innerHTML=`❌ Źle! Kara -10 XP. Poprawna: ${q.opts[q.correct]}`; }
+        quizAnsweredIds.push(q.id);
+        quizWait=true;
+        setTimeout(()=>{ quizIndex++; quizWait=false; loadQuizItem(); },1200);
+    }
+
+    // ---------- PLANSZÓWKA SOLO ----------
+    function startSoloBoard() { boardPos=0; renderBoardSolo(); }
+    function renderBoardSolo() {
+        const container = document.getElementById("modeContent");
+        container.innerHTML = `<div><h2><i class="fas fa-dice-d6"></i> Planszówka Solo [CYAN VOID]</h2><div class="board-grid" id="boardGridSolo"></div><button class="btn" id="rollBtnSolo"><i class="fas fa-dice"></i> Rzuć kostką</button><div id="boardMsgSolo" style="margin-top:1rem;"></div></div>`;
+        updateBoardGrid("boardGridSolo");
+        document.getElementById("rollBtnSolo").onclick = () => moveSolo();
+    }
+    function updateBoardGrid(gridId) {
+        let grid = document.getElementById(gridId);
+        if(!grid) return;
+        grid.innerHTML = "";
+        for(let i=0;i<boardCells.length;i++){
+            let div = document.createElement("div"); div.className="cell";
+            if(i===boardPos) div.classList.add("cell-player");
+            if(boardCells[i].includes("SKARB")) div.classList.add("treasure");
+            div.innerText = `${i+1}. ${boardCells[i]}`;
+            grid.appendChild(div);
+        }
+    }
+    async function moveSolo() {
+        let dice = Math.floor(Math.random()*3)+1;
+        let newPos = boardPos+dice;
+        if(newPos>=boardCells.length) newPos = boardCells.length-1;
+        boardPos = newPos;
+        document.getElementById("boardMsgSolo").innerHTML = `🎲 Rzut: ${dice} -> pole ${boardPos+1}`;
+        await resolveBoardCell(boardCells[boardPos], "boardMsgSolo");
+        updateBoardGrid("boardGridSolo");
+    }
+    async function resolveBoardCell(cellName, msgId) {
+        if(cellName.includes("Bonus")) { addReward(currentUser,25,6); addMsg(msgId,"+25 XP!");}
+        else if(cellName.includes("Przekleństwo")) { applyPenalty(currentUser,0,5); addMsg(msgId,"-5 Monet!");}
+        else if(cellName.includes("Szczęście")) { addReward(currentUser,10,8); addMsg(msgId,"+10 XP, +8 Coins");}
+        else if(cellName.includes("SKARB")) { addReward(currentUser,150,55); addMsg(msgId,"🏆 LEGENDARNY SKARB! +150 XP +55 Coins");}
+        else if(cellName.includes("Pytanie")) {
+            let randQ = allQuestions[Math.floor(Math.random()*allQuestions.length)];
+            let ans = await askModalQuest(randQ);
+            if(ans) { addReward(currentUser, randQ.xp, randQ.coins); addMsg(msgId,"Poprawna odpowiedź!");}
+            else { applyPenalty(currentUser,12,4); addMsg(msgId,"Zła odpowiedź! -12 XP");}
+        }
+    }
+    function askModalQuest(q){
+        return new Promise((resolve)=>{
+            let modal = document.createElement("div"); modal.style.position="fixed"; modal.style.top="25%"; modal.style.left="25%"; modal.style.width="50%"; modal.style.background="#002b44"; modal.style.padding="1.5rem"; modal.style.borderRadius="2rem"; modal.style.zIndex="9999"; modal.style.border="2px solid cyan";
+            modal.innerHTML = `<h3 style="color:white">${q.text}</h3><div id="modalOpts"></div><button id="closeModalBtn" style="margin-top:12px;">Zamknij</button>`;
+            document.body.appendChild(modal);
+            let optDiv = modal.querySelector("#modalOpts");
+            q.opts.forEach((opt,i)=>{
+                let btn = document.createElement("button"); btn.innerText=opt; btn.style.margin="5px"; btn.className="btn"; btn.style.width="auto";
+                btn.onclick = () => { let isCorr = (i===q.correct); modal.remove(); resolve(isCorr); };
+                optDiv.appendChild(btn);
+            });
+            modal.querySelector("#closeModalBtn").onclick = () => { modal.remove(); resolve(false); };
+        });
+    }
+    function addMsg(id, txt){ let el = document.getElementById(id); if(el) el.innerHTML += `<br>✨ ${txt}`; }
+
+    // ---------- LOBBY PLANSZÓWKOWE (max 8 graczy) ----------
+    function renderLobbyBoard() {
+        const container = document.getElementById("modeContent");
+        container.innerHTML = `<div><h2><i class="fas fa-door-open"></i> Lobby Planszówki (max 8 osób)</h2><div id="lobbyContainer" class="lobby-list"></div><button class="btn" id="createLobbyBoardBtn"><i class="fas fa-plus"></i> Stwórz Lobby</button><div id="lobbyStatusMsg"></div></div>`;
+        refreshLobbyDisplay();
+        document.getElementById("createLobbyBoardBtn").onclick = () => {
+            let newId = Date.now();
+            activeLobbies.push({ id:newId, host:currentUser.username, players:[currentUser.username], max:8, started:false, boardPositions:{ [currentUser.username]:0 } });
+            refreshLobbyDisplay();
+        };
+    }
+    function refreshLobbyDisplay() {
+        let cont = document.getElementById("lobbyContainer");
+        if(!cont) return;
+        if(activeLobbies.length===0) cont.innerHTML = "<div style='color:white'>Brak aktywnych lobby. Stwórz nowe!</div>";
+        else {
+            cont.innerHTML = activeLobbies.map(l => `<div class="lobby-card" data-id="${l.id}"><i class="fas fa-users"></i> <b>${l.host}</b> (${l.players.length}/${l.max})<br>Gracze: ${l.players.slice(0,4).join(", ")}${l.players.length>4 ? "..." : ""}<br><button class="btn joinLobbyBtn" data-id="${l.id}" style="margin-top:8px;">Dołącz</button></div>`).join("");
+            document.querySelectorAll(".joinLobbyBtn").forEach(btn => {
+                btn.onclick = (e) => {
+                    let lid = parseInt(btn.getAttribute("data-id"));
+                    let lobby = activeLobbies.find(l=>l.id===lid);
+                    if(lobby && lobby.players.length<lobby.max && !lobby.players.includes(currentUser.username)) {
+                        lobby.players.push(currentUser.username);
+                        if(!lobby.boardPositions) lobby.boardPositions={};
+                        lobby.boardPositions[currentUser.username]=0;
+                        refreshLobbyDisplay();
+                        document.getElementById("lobbyStatusMsg").innerHTML = `Dołączyłeś do lobby ${lobby.host}. Załóż grę!`;
+                    } else alert("Lobby pełne lub już jesteś");
+                };
+            });
+        }
+    }
+
+    // ---------- SKLEP (rangi / boosty / skiny) ----------
+    const shopOffers = [
+        { name:"Ranga VIP", price:450, type:"rank", rankVal:"VIP" },
+        { name:"Ranga PREMIUM", price:1100, type:"rank", rankVal:"PREMIUM" },
+        { name:"Booster XP x2 (20min)", price:180, type:"boost", effect:"xpMult", val:2 },
+        { name:"Skin - Akwamaryn", price:250, type:"skin", skinName:"Akwamaryn" },
+        { name:"Dodatkowe 150 Coins", price:100, type:"coins", coinsVal:150 }
+    ];
+    function renderShopUI() {
+        const container = document.getElementById("modeContent");
+        container.innerHTML = `<div><h2><i class="fas fa-shopping-cart"></i> Sklep Void</h2><div class="lobby-list" id="shopItemsList"></div><div id="shopMessage"></div></div>`;
+        const listDiv = document.getElementById("shopItemsList");
+        shopOffers.forEach(item => {
+            let div = document.createElement("div"); div.className="lobby-card";
+            div.innerHTML = `<b>${item.name}</b><br>Cena: ${item.price} 🪙<br><button class="btn shopBuyBtn" data-name="${item.name}">Kup</button>`;
+            listDiv.appendChild(div);
+        });
+        document.querySelectorAll(".shopBuyBtn").forEach(btn => {
+            btn.onclick = () => {
+                let name = btn.getAttribute("data-name");
+                let found = shopOffers.find(i=>i.name===name);
+                if(found && currentUser.coins >= found.price) {
+                    currentUser.coins -= found.price;
+                    if(found.type === "rank") { currentUser.rank = found.rankVal; }
+                    if(found.type === "boost") { if(found.effect === "xpMult") shopBoost.xpMult = found.val; setTimeout(()=>{ shopBoost.xpMult=1; showNotif("Boost wygasł!"); }, 1200000);}
+                    if(found.type === "skin") { currentUser.skin = found.skinName; }
+                    if(found.type === "coins") { currentUser.coins += found.coinsVal; }
+                    saveUsers(); refreshUI();
+                    document.getElementById("shopMessage").innerHTML = `✅ Zakupiono ${found.name}!`;
+                } else document.getElementById("shopMessage").innerHTML = "❌ Brak monet!";
+            };
+        });
+    }
+    function showNotif(m){ let msgDiv=document.getElementById("shopMessage"); if(msgDiv) msgDiv.innerHTML+=`<br>${m}`; }
+
+    // profil i kody do gry
+    function renderProfileCodes() {
+        const container = document.getElementById("modeContent");
+        container.innerHTML = `<div class="glass-card" style="padding:1.5rem;"><h2><i class="fas fa-id-card"></i> Twój Profil</h2><p><i class="fas fa-envelope"></i> Email: ${currentUser.email || 'brak'}</p><p><i class="fas fa-ranking-star"></i> Ranga: ${currentUser.rank} | LVL ${currentUser.level}</p><div><input id="codeRedeem" placeholder="Wpisz kod promocyjny" class="code-input" style="width:70%"><button id="redeemProfileBtn" class="btn" style="width:auto;">Aktywuj</button></div><div id="codeMsgProfile"></div><hr><h3>Zużyte kody:</h3><ul id="usedCodeList"></ul></div>`;
+        document.getElementById("redeemProfileBtn").onclick = () => {
+            let cd = document.getElementById("codeRedeem").value;
+            let msg = applyCode(cd);
+            document.getElementById("codeMsgProfile").innerHTML = msg;
+            renderProfileCodes();
+        };
+        let list = document.getElementById("usedCodeList");
+        if(currentUser.codesUsed) currentUser.codesUsed.forEach(c=>{ let li=document.createElement("li"); li.innerHTML=c; list.appendChild(li);});
+        else list.innerHTML="<li>Brak</li>";
+    }
+
+    // Panel Owner (dodatki)
+    function renderAdminDash() {
+        const container = document.getElementById("modeContent");
+        container.innerHTML = `<div><h2><i class="fas fa-dragon"></i> Panel Władcy Voidu</h2><div><input id="targetName" placeholder="Gracz"><input id="newRankAssign" placeholder="Ranga (VIP/OWNER)"><button id="assignRankBtn" class="btn">Nadaj rangę</button></div><div><button id="generateCodeBtn" class="btn">Generuj unikalny kod (100 XP)</button></div><div id="adminResult"></div></div>`;
+        document.getElementById("assignRankBtn").onclick = () => {
+            let tname = document.getElementById("targetName").value;
+            let rnk = document.getElementById("newRankAssign").value;
+            let usr = usersDB.find(u=>u.username===tname);
+            if(usr && rnk) { usr.rank=rnk; saveUsers(); document.getElementById("adminResult").innerHTML=`Nadano rangę ${rnk} dla ${tname}`; }
+            else document.getElementById("adminResult").innerHTML="Nie znaleziono gracza";
+        };
+        document.getElementById("generateCodeBtn").onclick = () => {
+            let newCod = `VOID${Math.floor(Math.random()*100000)}`;
+            secretCodes[newCod] = { xpBonus:100, coinsBonus:40 };
+            document.getElementById("adminResult").innerHTML = `Nowy kod: ${newCod} (100 XP + 40 Coins)`;
+        };
+    }
+
+    // ---------- LOGOWANIE, REJESTRACJA, TAJNY OWNER ----------
+    document.getElementById("doLoginBtn").onclick = () => {
+        let login = document.getElementById("loginUsername").value.trim();
+        let pwd = document.getElementById("loginPassword").value;
+        let user = findUserByLogin(login);
+        if(user && user.password===pwd) { currentUser=user; saveSession(); showGame(); }
+        else document.getElementById("authError").innerText="Błędne dane!";
+    };
+    document.getElementById("useOwnerCodeBtn").onclick = () => {
+        let codeOwner = document.getElementById("hiddenOwnerCode").value.trim();
+        if(codeOwner === "2115211521152115211521152115211521152115211501020304050607080910") {
+            let ownerAcc = usersDB.find(u=>u.username==="Vextor");
+            if(ownerAcc) { currentUser = ownerAcc; saveSession(); showGame(); }
+            else { let newOwner = { username:"Vextor", email:"mmajestic744@gmail.com", password:"", rank:"OWNER", level:20, xp:5000, coins:10000, skin:"Cyjanowy Władca", codesUsed:[] };
+                usersDB.push(newOwner); saveUsers(); currentUser=newOwner; saveSession(); showGame(); }
+        } else { document.getElementById("authError").innerHTML = "❌ Zły kod właściciela!"; }
+    };
+    document.getElementById("toRegisterBtn").onclick = ()=>{ document.getElementById("loginForm").style.display="none"; document.getElementById("registerForm").style.display="block"; };
+    document.getElementById("toLoginBtn").onclick = ()=>{ document.getElementById("loginForm").style.display="block"; document.getElementById("registerForm").style.display="none"; };
+    document.getElementById("doRegisterBtn").onclick = () => {
+        let u = document.getElementById("regUsername").value.trim(); let em = document.getElementById("regEmail").value.trim(); let pwd = document.getElementById("regPassword").value;
+        if(!u||!em||!pwd) { document.getElementById("regError").innerText="Uzupełnij wszystko!"; return; }
+        if(usersDB.find(x=>x.username===u || x.email===em)) { document.getElementById("regError").innerText="Użytkownik lub email istnieje!"; return; }
+        let newU = { username:u, email:em, password:pwd, rank:"GRACZ", level:1, xp:0, coins:200, skin:"Standard", codesUsed:[] };
+        usersDB.push(newU); saveUsers(); currentUser=newU; saveSession(); showGame();
+    };
+    document.getElementById("logoutBtn").onclick = ()=>{ clearSession(); currentUser=null; location.reload(); };
+
+    function showGame() {
+        document.getElementById("authScreen").classList.remove("active");
+        document.getElementById("gameScreen").classList.add("active");
+        refreshUI();
+        startTutorial();
+        attachModeEvents();
+    }
+    function attachModeEvents() {
+        document.querySelectorAll(".mode-btn").forEach(btn=>{
+            btn.onclick = ()=>{
+                let mode = btn.getAttribute("data-mode");
+                if(mode==="tutorial") startTutorial();
+                if(mode==="multiplayer") renderLobbyBoard();
+                if(mode==="boardgame") startSoloBoard();
+                if(mode==="shop") renderShopUI();
+                if(mode==="profile") renderProfileCodes();
+                if(mode==="admin" && currentUser?.rank==="OWNER") renderAdminDash();
+                document.querySelectorAll(".mode-btn").forEach(b=>b.classList.remove("active"));
+                btn.classList.add("active");
+            };
+        });
+    }
+    // tło particle
+    for(let i=0;i<55;i++){ let p=document.createElement("div"); p.className="void-particle"; p.style.width=Math.random()*12+3+"px"; p.style.height=p.style.width; p.style.left=Math.random()*100+"%"; p.style.animationDelay=Math.random()*12+"s"; p.style.animationDuration=Math.random()*14+6+"s"; document.getElementById("voidBg").appendChild(p);}
+    loadData();
+    if(currentUser) showGame();
+</script>
+</body>
+</html>
